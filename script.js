@@ -1,5 +1,5 @@
 // ===== ПРОВЕРКА ПАРОЛЯ =====
-// ЗДЕСЬ МЕНЯЕШЬ ПАРОЛЬ (напиши, что захочешь, латиницей или русскими буквами)
+// ЗДЕСЬ МЕНЯЕШЬ ПАРОЛЬ
 const SECRET_PASSWORD = 'пампусик'; 
 
 function checkPassword() {
@@ -21,6 +21,8 @@ function checkPassword() {
 document.getElementById('passwordInput').addEventListener('keypress', function (e) {
   if (e.key === 'Enter') checkPassword();
 });
+
+
 // ===== ПАДАЮЩИЕ СЕРДЕЧКИ =====
 const heartsBox = document.getElementById('hearts');
 const heartSymbols = ['❤️', '💖', '💕', '💗', '🌸'];
@@ -35,6 +37,7 @@ function spawnHeart() {
   setTimeout(() => h.remove(), 10000);
 }
 setInterval(spawnHeart, 600);
+
 
 // ===== ТАЙМЕР =====
 const START = new Date('2026-05-30T00:00:00');
@@ -56,18 +59,30 @@ function updateTimer() {
 updateTimer();
 setInterval(updateTimer, 1000);
 
+
+// ===== АВТОМАТИЧЕСКАЯ ДАТА СЕГОДНЯ =====
+function updateTodayDate() {
+  const now = new Date();
+  const day = String(now.getDate()).padStart(2, '0');
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const year = now.getFullYear();
+  document.getElementById('todayDate').textContent = `${day}.${month}.${year}`;
+}
+updateTodayDate(); 
+
+
 // ===== ГАЛЕРЕЯ-АДВЕНТ =====
-// Подписи к фото меняй здесь (по порядку)
+// Твои подписи к фото
 const moments = [
   { img: 'photo1.jpg', text: 'Здесь мы впервые, точнее ты заигрывала со мной ✨' },
-  { img: 'photo2.jpg', text: 'Тот самый день, где мы были счастливы, но я уж точно 💕' },
+  { img: 'photo2.jpg', text: 'Тот самый день, где мы были счастливы, но я уж точно ❤️' },
   { img: 'photo3.jpg', text: 'Тот самый день, когда мы купались' },
   { img: 'photo4.jpg', text: 'Наш милый и сладкий день 😊' },
-  { img: 'photo5.jpg', text: 'тут мы разговариваем пока ты в даге, я очень скучал(' },
-  { img: 'photo6.jpg', text: 'Попик и какулька вместе спустя месяца разлуки🐾' },
+  { img: 'photo5.jpg', text: 'Тут мы разговариваем пока ты в даге, я очень скучал' },
+  { img: 'photo6.jpg', text: 'Попик и какулька вместе спустя месяца разлуки 🐾' },
   { img: 'photo7.jpg', text: 'Просто счастливы' },
-  { img: 'photo8.jpg', text: 'Ещё один тёплый момент, где я сплю, а ты как всегда милая' },
-  { img: 'photo9.jpg', text: 'тут мы на вайбе фотаемся' },
+  { img: 'photo8.jpg', text: 'Еще один теплый момент, где я сплю, а ты как всегда милая' },
+  { img: 'photo9.jpg', text: 'Тут мы на вайбе фоткаемся' },
   { img: 'photo10.jpg', text: 'И это только начало...' },
 ];
 
@@ -76,11 +91,22 @@ moments.forEach((m, i) => {
   const card = document.createElement('div');
   card.className = 'card';
   card.innerHTML = `<span class="num">${i + 1}</span><span>🎁</span>`;
-  card.addEventListener('click', () => openModal(m.img, m.text));
+  
+  // Новая логика с анимацией взлета
+  card.addEventListener('click', () => {
+    card.classList.add('animating');
+    
+    setTimeout(() => {
+      openModal(m.img, m.text);
+      setTimeout(() => card.classList.remove('animating'), 300); 
+    }, 800);
+  });
+  
   grid.appendChild(card);
 });
 
-// ===== МОДАЛКА =====
+
+// ===== МОДАЛКА (ОКНО С ФОТО) =====
 const modal = document.getElementById('modal');
 const modalImg = document.getElementById('modalImg');
 const modalText = document.getElementById('modalText');
@@ -91,10 +117,12 @@ function openModal(src, text) {
   modalText.textContent = text;
   modal.classList.add('show');
 }
+
 closeBtn.addEventListener('click', () => modal.classList.remove('show'));
 modal.addEventListener('click', (e) => {
   if (e.target === modal) modal.classList.remove('show');
 });
+
 
 // ===== МУЗЫКА =====
 const musicBtn = document.getElementById('musicBtn');
@@ -108,17 +136,3 @@ musicBtn.addEventListener('click', () => {
     musicBtn.textContent = '▶ Включить песню';
   }
 });
-// ===== АВТОМАТИЧЕСКАЯ ДАТА СЕГОДНЯ =====
-function updateTodayDate() {
-  const now = new Date();
-  const day = String(now.getDate()).padStart(2, '0');
-  const month = String(now.getMonth() + 1).padStart(2, '0');
-  const year = now.getFullYear();
-  
-  // Формат: ДД.ММ.ГГГГ (как у тебя в других датах)
-  document.getElementById('todayDate').textContent = `${day}.${month}.${year}`;
-}
-
-updateTodayDate(); 
-// Если сайт будет открыт в фоне дольше суток, дата обновится при перезагрузке страницы. 
-// (Можно добавить setInterval, но для сайта-подарка это не обязательно).
